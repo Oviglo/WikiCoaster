@@ -5,12 +5,14 @@ namespace App\Controller;
 use App\Entity\Coaster;
 use App\Form\CoasterType;
 use App\Repository\CoasterRepository;
+use App\Security\Voter\CoasterVoter;
 use App\Service\DescriptionGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
@@ -25,6 +27,7 @@ class CoasterController extends AbstractController
         ]);
     }
 
+    #[IsGranted("ROLE_USER")]
     #[Route('/coaster/add')]
     public function add(EntityManagerInterface $em, Request $request): Response
     {
@@ -53,6 +56,7 @@ class CoasterController extends AbstractController
     // Param converter, permet de convertir un paramètre en entité
     public function edit(Coaster $entity, Request $request, EntityManagerInterface $em): Response
     {
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $entity);
         // On ne crée pas d'entité car elle est envoyée dans les paramètres
 
         $form = $this->createForm(CoasterType::class, $entity);

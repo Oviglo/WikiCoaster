@@ -39,6 +39,13 @@
                             <span class="bi bi-tags"></span>Catégories
                         </a>
                     </li>
+                    {% if is_granted("ROLE_ADMIN") %}
+                    <li>
+                        <a href="{{ path('app_user_index') }}">
+                            <span class="bi bi-people"></span> Utilisateurs
+                        </a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
             <div class="p-4 flex-grow-1">
