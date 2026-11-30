@@ -13,13 +13,17 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
+    #[IsGranted("ROLE_USER")]
     #[Route('/coaster/add')]
     public function add(
         EntityManagerInterface $em,
         Request $request,
+        // #[CurrentUser()] User $user
     ): Response
     {
         // Création d'une entité
@@ -29,7 +33,11 @@ class CoasterController extends AbstractController
         // $em->persist($entity); // Ajoute l'entité dans le manager
         // $em->flush(); // Exécute les requêtes
 
+        // Utilisateur connecté
+        $user = $this->getUser();
+
         $entity = new Coaster;
+        // $entity->setAuthor($user);
         // CoasterType::class => 'App\Form\CoasterType'
         $form = $this->createForm(CoasterType::class, $entity);
         // Récupère les valeurs (POST) envoyées depuis le formulaire

@@ -27,6 +27,9 @@
                     <li><a href="{{ path('app_coaster_index') }}"><i class="bi bi-minecart"></i> </i>Coasters</a></li>
                     <li><a href="{{ path('app_park_index') }}"><i class="bi bi-geo-fill"></i> Parcs</a></li>
                     <li><a href="{{ path('app_category_index') }}"><i class="bi bi-tags"></i> Catégories</a></li>
+                    {% if is_granted('ROEL_ADMIN') %}
+                        <li><a href="{{ path('app_user_index') }}"><i class="bi bi-people"></i> Utilisateurs</a></li>
+                    {% endif %}
                 </ul>
             </div>
             <div class="p-4 flex-grow-1">
