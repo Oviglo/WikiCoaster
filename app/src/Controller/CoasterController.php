@@ -26,6 +26,9 @@ class CoasterController extends AbstractController
         // $em->persist($entity); // Ajoute l'entité dans le manager
         // $em->flush(); // Exécute les requêtes
 
+        // Utilisateur connecté
+        $user = $this->getUser();
+
         $entity = new Coaster;
         // CoasterType::class => 'App\Form\CoasterType'
         $form = $this->createForm(CoasterType::class, $entity);

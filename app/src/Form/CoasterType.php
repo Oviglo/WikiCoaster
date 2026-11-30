@@ -8,12 +8,18 @@ use App\Entity\Park;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CoasterType extends AbstractType
 {
+    public function __construct(
+        private Security $security,
+    )
+    {
+    }
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -44,6 +50,11 @@ class CoasterType extends AbstractType
             ])
 
         ;
+
+        // Champs seulement visible pour les admin
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            // $builder->add("published")
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
