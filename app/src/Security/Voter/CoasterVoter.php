@@ -3,6 +3,7 @@
 namespace App\Security\Voter;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -11,6 +12,11 @@ final class CoasterVoter extends Voter
 {
     public const EDIT = 'POST_EDIT';
     public const VIEW = 'POST_VIEW';
+
+    public function __construct(private AccessDecisionManagerInterface $accessDecisionManager)
+    {
+
+    }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
@@ -24,19 +30,15 @@ final class CoasterVoter extends Voter
     {
         $user = $token->getUser();
 
-        // if the user is anonymous, do not grant access
-        if (!$user instanceof UserInterface) {
-            $vote?->addReason('The user must be logged in to access this resource.');
-
-            return false;
+        // Test si l'user est administrateur...
+        if ($this->accessDecisionManager->decide($token, ["ROLE_ADMIN"])) {
+            return true; // On autorise tout
         }
 
         // ... (check conditions and return true to grant permission) ...
         switch ($attribute) {
             case self::EDIT:
-                // logic to determine if the user can EDIT
-                // return true or false
-                break;
+                return $user->getUserIdentifier() === $subject->getAuthor()?->getUserIdentifier();
 
             case self::VIEW:
                 // logic to determine if the user can VIEW
