@@ -32,6 +32,9 @@ class CoasterController extends AbstractController
     public function add(EntityManagerInterface $em, Request $request): Response
     {
         $entity = new Coaster();
+        $user = $this->getUser();
+
+        $entity->setAuthor($user);
         // $entity->setName("Blue Fire");
         // CoasterType::class => 'App\Form\CoasterType'
         $form = $this->createForm(CoasterType::class, $entity);
