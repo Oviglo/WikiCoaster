@@ -7,15 +7,18 @@ use App\Form\CoasterType;
 use App\Repository\CategoryRepository;
 use App\Repository\CoasterRepository;
 use App\Repository\ParkRepository;
+use App\Security\Voter\CoasterVoter;
 use App\Service\DescriptionGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
+    #[IsGranted('ROLE_USER')] // Accès seulement pour les utilisateurs authentifés
     #[Route('/coaster/add')]
     public function add(EntityManagerInterface $em, Request $request): Response
     {
@@ -30,6 +33,7 @@ class CoasterController extends AbstractController
         $user = $this->getUser();
 
         $entity = new Coaster;
+        $entity->setAuthor($user);
         // CoasterType::class => 'App\Form\CoasterType'
         $form = $this->createForm(CoasterType::class, $entity);
         // Récupère les valeurs (POST) envoyées depuis le formulaire
@@ -83,6 +87,7 @@ class CoasterController extends AbstractController
     // Param converter
     public function edit(Coaster $entity, EntityManagerInterface $em, Request $request): Response
     {
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $entity);
         $form = $this->createForm(CoasterType::class, $entity);
         // Récupère les valeurs (POST) envoyées depuis le formulaire
         $form->handleRequest($request);

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -35,6 +37,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(nullable: false)]
     private ?string $email = null;
+
+    /**
+     * @var Collection<int, Coaster>
+     */
+    #[ORM\OneToMany(targetEntity: Coaster::class, mappedBy: 'author')]
+    private Collection $coasters;
+
+    public function __construct()
+    {
+        $this->coasters = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -121,5 +134,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEmail(): ?string
     {
         return $this->email;
+    }
+
+    /**
+     * @return Collection<int, Coaster>
+     */
+    public function getCoasters(): Collection
+    {
+        return $this->coasters;
+    }
+
+    public function addCoaster(Coaster $coaster): static
+    {
+        if (!$this->coasters->contains($coaster)) {
+            $this->coasters->add($coaster);
+            $coaster->setAuthor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCoaster(Coaster $coaster): static
+    {
+        if ($this->coasters->removeElement($coaster)) {
+            // set the owning side to null (unless already changed)
+            if ($coaster->getAuthor() === $this) {
+                $coaster->setAuthor(null);
+            }
+        }
+
+        return $this;
     }
 }
